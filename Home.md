@@ -45,10 +45,38 @@ The _KeyVaultAdApp_ folder has 1 script:
 This script will create an AD application secured by the self signed certificate and add the application's service principal to be able to apply read / write operations on keys and secrets in the keyvault. Along with that it will also configure other user principal and app principal accounts for keyvault access as well as enable app service to store and retrieve certificates from the keyvault.
 
 The following are the script parameters:
-* WebApplicationName = 
-* CertName = name of the certificate
-* CertName = name of the certificate
-* CertName = name of the certificate
-* CertName = name of the certificate
-* CertName = name of the certificate
-* CertName = name of the certificate
+* WebApplicationName = Web application 
+* WebApplicationUri = Web application uri
+* WebApplicationReplyUrl = Web application reply uri
+* userPrincipalName1 = user principal name to configure access to key vault
+* kvCertPath = filepath of the key vault certificate
+* kvCertPassword = password of the key vault certificate
+* resourceGroupName = name of the resource group containing the key vault
+* vaultName = name of the key vault
+* spAppSearchString = name of the service principal app
+* userName = user name of the user principal
+* password = name of the user principal password
+* subscriptionName = name of the azure subscription
+
+On executing the script the following would happen:
+
+* The script would login with user principal credentials (here the user is the co-owner of the azure subscription so the account has permissions to perform operations on key-vault, if instead an automation account like service principal or another user account is used, ensure that it has enough permissions to the key vault) and check if any app in the ad exist with the same reply url (it is useful to use reply url as the parameter to search for existing ad applications as it is unique for all apps whereas name of one app can be substring of name of another existing app so the script would fail at that check).
+* It the configures read and write access to keys and secrets to user and service principal account as configured.
+* A new AD application is the created with provided name, reply url, home url and certificate.
+* The AD application is given permissions to Azure AD management service and user profile via graph API call so that user's belonging to same tenant can authenticate.
+* Finally service principal is created against the AD app and a halt of 30 seconds is added to let the principal propagate in the AD.
+* Post this the newly created AD app's service principal object is configured to have read / write access to keys and secrets in the kayvault.
+* Also another access policy is added to enable web apps to access key vault to read / write certificates.
+
+## 3. Uploading secrets to Azure Key Vault.
+
+The _UploadSecrets_ folder has 1 script:
+### * setKeyVaultSecrets.ps1
+
+This script will upload secrets to azure key vault from a configuration json file (AzureSecretsMetaData.json file in the same folder).
+
+The following are the script parameters:
+* KeyVaultName = name of the azure key vault.
+* KVSecretMetadataFilePath = the file path for the metadata json file to fetch key / value pairs to create secrets in the key vault.
+
+On executing this script the keys and secrets will be parsed through from the metadata json file and uploaded to key vault as secure string in key vault secret store.
